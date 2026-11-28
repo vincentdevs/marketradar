@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "marketradar",
+  "version": "0.1.0",
+  "author": {"name": "Vincent Quero", "url": "https://github.com/vincentdevs"},
+  "homepage": "https://github.com/vincentdevs/marketradar",
+  "repository": "https://github.com/vincentdevs/marketradar",
+  "license": "MIT",
+  "description": "Collect public marketing signals, schedule monitors, explain scores and return structured evidence to the agent.",
+  "keywords": ["marketing", "signals", "monitoring", "hiring", "mcp", "cron"],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {"marketradar": {"timeout": 600}}
+    }
+  }
+}
+

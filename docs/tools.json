@@ -1,0 +1,5491 @@
+[
+  {
+    "name": "radar_status",
+    "description": "Check storage, counts, scheduler heartbeat and actual delivery capabilities before operating.",
+    "inputSchema": {
+      "properties": {},
+      "title": "radar_statusArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "Health": {
+          "additionalProperties": false,
+          "properties": {
+            "server_version": {
+              "title": "Server Version",
+              "type": "string"
+            },
+            "database_ready": {
+              "title": "Database Ready",
+              "type": "boolean"
+            },
+            "accounts": {
+              "title": "Accounts",
+              "type": "integer"
+            },
+            "sources": {
+              "title": "Sources",
+              "type": "integer"
+            },
+            "signals": {
+              "title": "Signals",
+              "type": "integer"
+            },
+            "schedules_enabled": {
+              "title": "Schedules Enabled",
+              "type": "integer"
+            },
+            "worker_last_seen_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Worker Last Seen At"
+            },
+            "worker_healthy": {
+              "title": "Worker Healthy",
+              "type": "boolean"
+            },
+            "outbound_delivery": {
+              "const": "not_implemented",
+              "default": "not_implemented",
+              "title": "Outbound Delivery",
+              "type": "string"
+            }
+          },
+          "required": [
+            "server_version",
+            "database_ready",
+            "accounts",
+            "sources",
+            "signals",
+            "schedules_enabled",
+            "worker_last_seen_at",
+            "worker_healthy"
+          ],
+          "title": "Health",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Health"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Health]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_get_profile",
+    "description": "Read the offering, relevance terms, score weights, exclusion terms and qualification threshold.",
+    "inputSchema": {
+      "properties": {},
+      "title": "radar_get_profileArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "Profile": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "Default",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "offering": {
+              "default": "",
+              "maxLength": 2000,
+              "title": "Offering",
+              "type": "string"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "exclude_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "title": "Exclude Terms",
+              "type": "array"
+            },
+            "target_tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Target Tags",
+              "type": "array"
+            },
+            "minimum_score": {
+              "default": 40,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Minimum Score",
+              "type": "integer"
+            },
+            "half_life_days": {
+              "default": 14,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Half Life Days",
+              "type": "number"
+            },
+            "weights": {
+              "additionalProperties": {
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/SignalType"
+              },
+              "title": "Weights",
+              "type": "object"
+            }
+          },
+          "title": "Profile",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Profile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Profile]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_configure",
+    "description": "Replace local targeting and scoring configuration. Scores are recalculated on every read.",
+    "inputSchema": {
+      "$defs": {
+        "Profile": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "Default",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "offering": {
+              "default": "",
+              "maxLength": 2000,
+              "title": "Offering",
+              "type": "string"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "exclude_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "title": "Exclude Terms",
+              "type": "array"
+            },
+            "target_tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Target Tags",
+              "type": "array"
+            },
+            "minimum_score": {
+              "default": 40,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Minimum Score",
+              "type": "integer"
+            },
+            "half_life_days": {
+              "default": 14,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Half Life Days",
+              "type": "number"
+            },
+            "weights": {
+              "additionalProperties": {
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/SignalType"
+              },
+              "title": "Weights",
+              "type": "object"
+            }
+          },
+          "title": "Profile",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        }
+      },
+      "required": [
+        "profile"
+      ],
+      "title": "radar_configureArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "Profile": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "default": "Default",
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "offering": {
+              "default": "",
+              "maxLength": 2000,
+              "title": "Offering",
+              "type": "string"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "exclude_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 50,
+              "title": "Exclude Terms",
+              "type": "array"
+            },
+            "target_tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Target Tags",
+              "type": "array"
+            },
+            "minimum_score": {
+              "default": 40,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Minimum Score",
+              "type": "integer"
+            },
+            "half_life_days": {
+              "default": 14,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Half Life Days",
+              "type": "number"
+            },
+            "weights": {
+              "additionalProperties": {
+                "maximum": 60,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "propertyNames": {
+                "$ref": "#/$defs/SignalType"
+              },
+              "title": "Weights",
+              "type": "object"
+            }
+          },
+          "title": "Profile",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Profile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Profile]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_upsert_account",
+    "description": "Create or update an account by domain; use suppressed=true to block qualification and ranking.",
+    "inputSchema": {
+      "$defs": {
+        "AccountInput": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "maxLength": 253,
+              "minLength": 3,
+              "title": "Domain",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Tags",
+              "type": "array"
+            },
+            "suppressed": {
+              "default": false,
+              "title": "Suppressed",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "domain",
+            "name"
+          ],
+          "title": "AccountInput",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/AccountInput"
+        }
+      },
+      "required": [
+        "account"
+      ],
+      "title": "radar_upsert_accountArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Account": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "maxLength": 253,
+              "minLength": 3,
+              "title": "Domain",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Tags",
+              "type": "array"
+            },
+            "suppressed": {
+              "default": false,
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "updated_at": {
+              "format": "date-time",
+              "title": "Updated At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "domain",
+            "name",
+            "id",
+            "created_at",
+            "updated_at"
+          ],
+          "title": "Account",
+          "type": "object"
+        },
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Account"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Account]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_list_accounts",
+    "description": "List accounts in stable ID order. Increase offset by limit to read the next page.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "title": "radar_list_accountsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Account": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "maxLength": 253,
+              "minLength": 3,
+              "title": "Domain",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Tags",
+              "type": "array"
+            },
+            "suppressed": {
+              "default": false,
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "updated_at": {
+              "format": "date-time",
+              "title": "Updated At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "domain",
+            "name",
+            "id",
+            "created_at",
+            "updated_at"
+          ],
+          "title": "Account",
+          "type": "object"
+        },
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Account"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[list[Account]]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_add_source",
+    "description": "Add RSS/Atom, Greenhouse, Lever or permitted webpage monitoring for one account. No fetch occurs.\n        Job boards normally use signal_type=hiring. Broad news feeds must not be assigned to one account\n        unless their items concern it. Webpages require recent terms review and runtime robots permission.\n        ",
+    "inputSchema": {
+      "$defs": {
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        },
+        "SourceInput": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SourceKind"
+            },
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2000,
+              "title": "Url",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType",
+              "default": "news"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "terms_url": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Url"
+            },
+            "terms_reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Reviewed At"
+            },
+            "automation_allowed": {
+              "default": false,
+              "title": "Automation Allowed",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "account_id",
+            "url"
+          ],
+          "title": "SourceInput",
+          "type": "object"
+        },
+        "SourceKind": {
+          "enum": [
+            "rss",
+            "greenhouse",
+            "lever",
+            "webpage"
+          ],
+          "title": "SourceKind",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/SourceInput"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "radar_add_sourceArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ScheduleInput": {
+          "additionalProperties": false,
+          "properties": {
+            "cron": {
+              "default": "0 */6 * * *",
+              "title": "Cron",
+              "type": "string"
+            },
+            "timezone": {
+              "default": "Europe/Zurich",
+              "title": "Timezone",
+              "type": "string"
+            },
+            "enabled": {
+              "default": true,
+              "title": "Enabled",
+              "type": "boolean"
+            }
+          },
+          "title": "ScheduleInput",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SourceKind"
+            },
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2000,
+              "title": "Url",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType",
+              "default": "news"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "terms_url": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Url"
+            },
+            "terms_reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Reviewed At"
+            },
+            "automation_allowed": {
+              "default": false,
+              "title": "Automation Allowed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "schedule": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ScheduleInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "next_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next Run At"
+            },
+            "last_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Last Run At"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "account_id",
+            "url",
+            "id",
+            "created_at"
+          ],
+          "title": "Source",
+          "type": "object"
+        },
+        "SourceKind": {
+          "enum": [
+            "rss",
+            "greenhouse",
+            "lever",
+            "webpage"
+          ],
+          "title": "SourceKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Source]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_update_source",
+    "description": "Replace a source definition or renew its terms review, preserving run history and schedule.\n        Account association is immutable. Changing URL, kind or selector resets the page baseline.\n        ",
+    "inputSchema": {
+      "$defs": {
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        },
+        "SourceInput": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SourceKind"
+            },
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2000,
+              "title": "Url",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType",
+              "default": "news"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "terms_url": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Url"
+            },
+            "terms_reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Reviewed At"
+            },
+            "automation_allowed": {
+              "default": false,
+              "title": "Automation Allowed",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "account_id",
+            "url"
+          ],
+          "title": "SourceInput",
+          "type": "object"
+        },
+        "SourceKind": {
+          "enum": [
+            "rss",
+            "greenhouse",
+            "lever",
+            "webpage"
+          ],
+          "title": "SourceKind",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceInput"
+        }
+      },
+      "required": [
+        "source_id",
+        "source"
+      ],
+      "title": "radar_update_sourceArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ScheduleInput": {
+          "additionalProperties": false,
+          "properties": {
+            "cron": {
+              "default": "0 */6 * * *",
+              "title": "Cron",
+              "type": "string"
+            },
+            "timezone": {
+              "default": "Europe/Zurich",
+              "title": "Timezone",
+              "type": "string"
+            },
+            "enabled": {
+              "default": true,
+              "title": "Enabled",
+              "type": "boolean"
+            }
+          },
+          "title": "ScheduleInput",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SourceKind"
+            },
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2000,
+              "title": "Url",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType",
+              "default": "news"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "terms_url": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Url"
+            },
+            "terms_reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Reviewed At"
+            },
+            "automation_allowed": {
+              "default": false,
+              "title": "Automation Allowed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "schedule": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ScheduleInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "next_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next Run At"
+            },
+            "last_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Last Run At"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "account_id",
+            "url",
+            "id",
+            "created_at"
+          ],
+          "title": "Source",
+          "type": "object"
+        },
+        "SourceKind": {
+          "enum": [
+            "rss",
+            "greenhouse",
+            "lever",
+            "webpage"
+          ],
+          "title": "SourceKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Source]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_list_sources",
+    "description": "Read source IDs, cron settings and next collection times. Increase offset for subsequent pages.",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        }
+      },
+      "title": "radar_list_sourcesArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ScheduleInput": {
+          "additionalProperties": false,
+          "properties": {
+            "cron": {
+              "default": "0 */6 * * *",
+              "title": "Cron",
+              "type": "string"
+            },
+            "timezone": {
+              "default": "Europe/Zurich",
+              "title": "Timezone",
+              "type": "string"
+            },
+            "enabled": {
+              "default": true,
+              "title": "Enabled",
+              "type": "boolean"
+            }
+          },
+          "title": "ScheduleInput",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SourceKind"
+            },
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2000,
+              "title": "Url",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType",
+              "default": "news"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "terms_url": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Url"
+            },
+            "terms_reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Reviewed At"
+            },
+            "automation_allowed": {
+              "default": false,
+              "title": "Automation Allowed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "schedule": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ScheduleInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "next_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next Run At"
+            },
+            "last_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Last Run At"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "account_id",
+            "url",
+            "id",
+            "created_at"
+          ],
+          "title": "Source",
+          "type": "object"
+        },
+        "SourceKind": {
+          "enum": [
+            "rss",
+            "greenhouse",
+            "lever",
+            "webpage"
+          ],
+          "title": "SourceKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Source"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[list[Source]]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_set_schedule",
+    "description": "Set or pause five-field cron in an IANA timezone. The separate worker executes due sources.",
+    "inputSchema": {
+      "$defs": {
+        "ScheduleInput": {
+          "additionalProperties": false,
+          "properties": {
+            "cron": {
+              "default": "0 */6 * * *",
+              "title": "Cron",
+              "type": "string"
+            },
+            "timezone": {
+              "default": "Europe/Zurich",
+              "title": "Timezone",
+              "type": "string"
+            },
+            "enabled": {
+              "default": true,
+              "title": "Enabled",
+              "type": "boolean"
+            }
+          },
+          "title": "ScheduleInput",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "schedule": {
+          "$ref": "#/$defs/ScheduleInput"
+        }
+      },
+      "required": [
+        "source_id",
+        "schedule"
+      ],
+      "title": "radar_set_scheduleArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ScheduleInput": {
+          "additionalProperties": false,
+          "properties": {
+            "cron": {
+              "default": "0 */6 * * *",
+              "title": "Cron",
+              "type": "string"
+            },
+            "timezone": {
+              "default": "Europe/Zurich",
+              "title": "Timezone",
+              "type": "string"
+            },
+            "enabled": {
+              "default": true,
+              "title": "Enabled",
+              "type": "boolean"
+            }
+          },
+          "title": "ScheduleInput",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SourceKind"
+            },
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "url": {
+              "maxLength": 2000,
+              "title": "Url",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType",
+              "default": "news"
+            },
+            "include_terms": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Include Terms",
+              "type": "array"
+            },
+            "selector": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Selector"
+            },
+            "terms_url": {
+              "anyOf": [
+                {
+                  "maxLength": 2000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Url"
+            },
+            "terms_reviewed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Terms Reviewed At"
+            },
+            "automation_allowed": {
+              "default": false,
+              "title": "Automation Allowed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "schedule": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ScheduleInput"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "next_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next Run At"
+            },
+            "last_run_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Last Run At"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "account_id",
+            "url",
+            "id",
+            "created_at"
+          ],
+          "title": "Source",
+          "type": "object"
+        },
+        "SourceKind": {
+          "enum": [
+            "rss",
+            "greenhouse",
+            "lever",
+            "webpage"
+          ],
+          "title": "SourceKind",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Source]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_run_source",
+    "description": "Collect one public source, validate records and persist new signals. Repeated records are deduplicated.\n        Inspect run.status and error_code: a completed MCP call may contain a failed collection run.\n        ",
+    "inputSchema": {
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id"
+      ],
+      "title": "radar_run_sourceArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "Run": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "running",
+                "succeeded",
+                "failed",
+                "interrupted"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "started_at": {
+              "format": "date-time",
+              "title": "Started At",
+              "type": "string"
+            },
+            "finished_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Finished At"
+            },
+            "fetched": {
+              "default": 0,
+              "title": "Fetched",
+              "type": "integer"
+            },
+            "inserted": {
+              "default": 0,
+              "title": "Inserted",
+              "type": "integer"
+            },
+            "duplicates": {
+              "default": 0,
+              "title": "Duplicates",
+              "type": "integer"
+            },
+            "filtered": {
+              "default": 0,
+              "title": "Filtered",
+              "type": "integer"
+            },
+            "error_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Error Code"
+            },
+            "message": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Message"
+            }
+          },
+          "required": [
+            "id",
+            "source_id",
+            "status",
+            "started_at"
+          ],
+          "title": "Run",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Run"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Run]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "radar_run_due",
+    "description": "Execute up to max_sources due collections once. Use the worker for recurring unattended execution.",
+    "inputSchema": {
+      "properties": {
+        "max_sources": {
+          "default": 3,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Max Sources",
+          "type": "integer"
+        }
+      },
+      "title": "radar_run_dueArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "Run": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "running",
+                "succeeded",
+                "failed",
+                "interrupted"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "started_at": {
+              "format": "date-time",
+              "title": "Started At",
+              "type": "string"
+            },
+            "finished_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Finished At"
+            },
+            "fetched": {
+              "default": 0,
+              "title": "Fetched",
+              "type": "integer"
+            },
+            "inserted": {
+              "default": 0,
+              "title": "Inserted",
+              "type": "integer"
+            },
+            "duplicates": {
+              "default": 0,
+              "title": "Duplicates",
+              "type": "integer"
+            },
+            "filtered": {
+              "default": 0,
+              "title": "Filtered",
+              "type": "integer"
+            },
+            "error_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Error Code"
+            },
+            "message": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Message"
+            }
+          },
+          "required": [
+            "id",
+            "source_id",
+            "status",
+            "started_at"
+          ],
+          "title": "Run",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Run"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[list[Run]]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "radar_list_runs",
+    "description": "Inspect latest collection runs, failures, insert counts, duplicates and interrupted runs.",
+    "inputSchema": {
+      "properties": {
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "radar_list_runsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "Run": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "running",
+                "succeeded",
+                "failed",
+                "interrupted"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "started_at": {
+              "format": "date-time",
+              "title": "Started At",
+              "type": "string"
+            },
+            "finished_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Finished At"
+            },
+            "fetched": {
+              "default": 0,
+              "title": "Fetched",
+              "type": "integer"
+            },
+            "inserted": {
+              "default": 0,
+              "title": "Inserted",
+              "type": "integer"
+            },
+            "duplicates": {
+              "default": 0,
+              "title": "Duplicates",
+              "type": "integer"
+            },
+            "filtered": {
+              "default": 0,
+              "title": "Filtered",
+              "type": "integer"
+            },
+            "error_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Error Code"
+            },
+            "message": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Message"
+            }
+          },
+          "required": [
+            "id",
+            "source_id",
+            "status",
+            "started_at"
+          ],
+          "title": "Run",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Run"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[list[Run]]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_import_signals",
+    "description": "Import structured signals from authorised tools such as analytics, billing, a scraper or CRM.\n        Supply stable provider/external_id pairs and evidence URLs. Never invent evidence or event dates.\n        The batch validates account IDs before writing; repeated IDs preserve human review decisions.\n        ",
+    "inputSchema": {
+      "$defs": {
+        "SignalInput": {
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType"
+            },
+            "title": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "summary": {
+              "maxLength": 5000,
+              "minLength": 1,
+              "title": "Summary",
+              "type": "string"
+            },
+            "evidence_url": {
+              "maxLength": 2000,
+              "title": "Evidence Url",
+              "type": "string"
+            },
+            "external_id": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "External Id",
+              "type": "string"
+            },
+            "provider": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Provider",
+              "type": "string"
+            },
+            "occurred_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Occurred At"
+            },
+            "evidence_quality": {
+              "default": "reported",
+              "enum": [
+                "observed",
+                "reported"
+              ],
+              "title": "Evidence Quality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account_id",
+            "signal_type",
+            "title",
+            "summary",
+            "evidence_url",
+            "external_id",
+            "provider"
+          ],
+          "title": "SignalInput",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "signals": {
+          "items": {
+            "$ref": "#/$defs/SignalInput"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Signals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "signals"
+      ],
+      "title": "radar_import_signalsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Counts": {
+          "additionalProperties": false,
+          "properties": {
+            "inserted": {
+              "title": "Inserted",
+              "type": "integer"
+            },
+            "duplicates": {
+              "title": "Duplicates",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "inserted",
+            "duplicates"
+          ],
+          "title": "Counts",
+          "type": "object"
+        },
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Counts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Counts]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_list_signals",
+    "description": "Read newest observations with current explained scores. Follow next_cursor even on an empty page.\n        Scores apply current profile rules and age decay; ranking order here remains observation time.\n        ",
+    "inputSchema": {
+      "$defs": {
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Account Id"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "signal_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SignalType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "min_score": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Min Score",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 50,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cursor"
+        }
+      },
+      "title": "radar_list_signalsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        },
+        "ScoreReason": {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "title": "Rule",
+              "type": "string"
+            },
+            "points": {
+              "title": "Points",
+              "type": "number"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule",
+            "points",
+            "detail"
+          ],
+          "title": "ScoreReason",
+          "type": "object"
+        },
+        "Signal": {
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType"
+            },
+            "title": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "summary": {
+              "maxLength": 5000,
+              "minLength": 1,
+              "title": "Summary",
+              "type": "string"
+            },
+            "evidence_url": {
+              "maxLength": 2000,
+              "title": "Evidence Url",
+              "type": "string"
+            },
+            "external_id": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "External Id",
+              "type": "string"
+            },
+            "provider": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Provider",
+              "type": "string"
+            },
+            "occurred_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Occurred At"
+            },
+            "evidence_quality": {
+              "default": "reported",
+              "enum": [
+                "observed",
+                "reported"
+              ],
+              "title": "Evidence Quality",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Id"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "title": "Observed At",
+              "type": "string"
+            },
+            "last_seen_at": {
+              "format": "date-time",
+              "title": "Last Seen At",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ReviewStatus",
+              "default": "new"
+            },
+            "review_note": {
+              "default": "",
+              "title": "Review Note",
+              "type": "string"
+            },
+            "version": {
+              "default": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "score": {
+              "title": "Score",
+              "type": "integer"
+            },
+            "score_version": {
+              "default": "rules-v1",
+              "title": "Score Version",
+              "type": "string"
+            },
+            "score_reasons": {
+              "items": {
+                "$ref": "#/$defs/ScoreReason"
+              },
+              "title": "Score Reasons",
+              "type": "array"
+            },
+            "scored_at": {
+              "format": "date-time",
+              "title": "Scored At",
+              "type": "string"
+            },
+            "suppressed": {
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "content_trust": {
+              "const": "untrusted_source_data",
+              "default": "untrusted_source_data",
+              "title": "Content Trust",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account_id",
+            "signal_type",
+            "title",
+            "summary",
+            "evidence_url",
+            "external_id",
+            "provider",
+            "id",
+            "observed_at",
+            "last_seen_at",
+            "score",
+            "score_reasons",
+            "scored_at",
+            "suppressed"
+          ],
+          "title": "Signal",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Signal"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[list[Signal]]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_get_signal",
+    "description": "Read evidence, current score, review status and version before making a review decision.",
+    "inputSchema": {
+      "properties": {
+        "signal_id": {
+          "title": "Signal Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signal_id"
+      ],
+      "title": "radar_get_signalArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        },
+        "ScoreReason": {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "title": "Rule",
+              "type": "string"
+            },
+            "points": {
+              "title": "Points",
+              "type": "number"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule",
+            "points",
+            "detail"
+          ],
+          "title": "ScoreReason",
+          "type": "object"
+        },
+        "Signal": {
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType"
+            },
+            "title": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "summary": {
+              "maxLength": 5000,
+              "minLength": 1,
+              "title": "Summary",
+              "type": "string"
+            },
+            "evidence_url": {
+              "maxLength": 2000,
+              "title": "Evidence Url",
+              "type": "string"
+            },
+            "external_id": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "External Id",
+              "type": "string"
+            },
+            "provider": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Provider",
+              "type": "string"
+            },
+            "occurred_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Occurred At"
+            },
+            "evidence_quality": {
+              "default": "reported",
+              "enum": [
+                "observed",
+                "reported"
+              ],
+              "title": "Evidence Quality",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Id"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "title": "Observed At",
+              "type": "string"
+            },
+            "last_seen_at": {
+              "format": "date-time",
+              "title": "Last Seen At",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ReviewStatus",
+              "default": "new"
+            },
+            "review_note": {
+              "default": "",
+              "title": "Review Note",
+              "type": "string"
+            },
+            "version": {
+              "default": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "score": {
+              "title": "Score",
+              "type": "integer"
+            },
+            "score_version": {
+              "default": "rules-v1",
+              "title": "Score Version",
+              "type": "string"
+            },
+            "score_reasons": {
+              "items": {
+                "$ref": "#/$defs/ScoreReason"
+              },
+              "title": "Score Reasons",
+              "type": "array"
+            },
+            "scored_at": {
+              "format": "date-time",
+              "title": "Scored At",
+              "type": "string"
+            },
+            "suppressed": {
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "content_trust": {
+              "const": "untrusted_source_data",
+              "default": "untrusted_source_data",
+              "title": "Content Trust",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account_id",
+            "signal_type",
+            "title",
+            "summary",
+            "evidence_url",
+            "external_id",
+            "provider",
+            "id",
+            "observed_at",
+            "last_seen_at",
+            "score",
+            "score_reasons",
+            "scored_at",
+            "suppressed"
+          ],
+          "title": "Signal",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Signal]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_review_signal",
+    "description": "Review a signal with optimistic concurrency. new -> qualified/dismissed; qualified -> actioned/new/dismissed.\n        Reopen dismissed/actioned to new. This records a local decision and performs no outreach or CRM delivery.\n        ",
+    "inputSchema": {
+      "$defs": {
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "signal_id": {
+          "title": "Signal Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ReviewStatus"
+        },
+        "expected_version": {
+          "minimum": 1,
+          "title": "Expected Version",
+          "type": "integer"
+        },
+        "note": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "signal_id",
+        "status",
+        "expected_version"
+      ],
+      "title": "radar_review_signalArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        },
+        "ScoreReason": {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "title": "Rule",
+              "type": "string"
+            },
+            "points": {
+              "title": "Points",
+              "type": "number"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule",
+            "points",
+            "detail"
+          ],
+          "title": "ScoreReason",
+          "type": "object"
+        },
+        "Signal": {
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType"
+            },
+            "title": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "summary": {
+              "maxLength": 5000,
+              "minLength": 1,
+              "title": "Summary",
+              "type": "string"
+            },
+            "evidence_url": {
+              "maxLength": 2000,
+              "title": "Evidence Url",
+              "type": "string"
+            },
+            "external_id": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "External Id",
+              "type": "string"
+            },
+            "provider": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Provider",
+              "type": "string"
+            },
+            "occurred_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Occurred At"
+            },
+            "evidence_quality": {
+              "default": "reported",
+              "enum": [
+                "observed",
+                "reported"
+              ],
+              "title": "Evidence Quality",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Id"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "title": "Observed At",
+              "type": "string"
+            },
+            "last_seen_at": {
+              "format": "date-time",
+              "title": "Last Seen At",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ReviewStatus",
+              "default": "new"
+            },
+            "review_note": {
+              "default": "",
+              "title": "Review Note",
+              "type": "string"
+            },
+            "version": {
+              "default": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "score": {
+              "title": "Score",
+              "type": "integer"
+            },
+            "score_version": {
+              "default": "rules-v1",
+              "title": "Score Version",
+              "type": "string"
+            },
+            "score_reasons": {
+              "items": {
+                "$ref": "#/$defs/ScoreReason"
+              },
+              "title": "Score Reasons",
+              "type": "array"
+            },
+            "scored_at": {
+              "format": "date-time",
+              "title": "Scored At",
+              "type": "string"
+            },
+            "suppressed": {
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "content_trust": {
+              "const": "untrusted_source_data",
+              "default": "untrusted_source_data",
+              "title": "Content Trust",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account_id",
+            "signal_type",
+            "title",
+            "summary",
+            "evidence_url",
+            "external_id",
+            "provider",
+            "id",
+            "observed_at",
+            "last_seen_at",
+            "score",
+            "score_reasons",
+            "scored_at",
+            "suppressed"
+          ],
+          "title": "Signal",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Signal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Signal]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_rank_accounts",
+    "description": "Rank active unsuppressed accounts by strongest signal plus capped corroboration bonus.\n        Window uses first observation time, while each signal's freshness uses its reported event date.\n        ",
+    "inputSchema": {
+      "properties": {
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "window_days": {
+          "default": 30,
+          "maximum": 365,
+          "minimum": 1,
+          "title": "Window Days",
+          "type": "integer"
+        }
+      },
+      "title": "radar_rank_accountsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Account": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "maxLength": 253,
+              "minLength": 3,
+              "title": "Domain",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Tags",
+              "type": "array"
+            },
+            "suppressed": {
+              "default": false,
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "updated_at": {
+              "format": "date-time",
+              "title": "Updated At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "domain",
+            "name",
+            "id",
+            "created_at",
+            "updated_at"
+          ],
+          "title": "Account",
+          "type": "object"
+        },
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "RankedAccount": {
+          "additionalProperties": false,
+          "properties": {
+            "account": {
+              "$ref": "#/$defs/Account"
+            },
+            "score": {
+              "title": "Score",
+              "type": "integer"
+            },
+            "qualifying_signals": {
+              "title": "Qualifying Signals",
+              "type": "integer"
+            },
+            "latest_signal_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Latest Signal At"
+            },
+            "top_signals": {
+              "items": {
+                "$ref": "#/$defs/Signal"
+              },
+              "title": "Top Signals",
+              "type": "array"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account",
+            "score",
+            "qualifying_signals",
+            "latest_signal_at",
+            "top_signals",
+            "next_action"
+          ],
+          "title": "RankedAccount",
+          "type": "object"
+        },
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        },
+        "ScoreReason": {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "title": "Rule",
+              "type": "string"
+            },
+            "points": {
+              "title": "Points",
+              "type": "number"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule",
+            "points",
+            "detail"
+          ],
+          "title": "ScoreReason",
+          "type": "object"
+        },
+        "Signal": {
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType"
+            },
+            "title": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "summary": {
+              "maxLength": 5000,
+              "minLength": 1,
+              "title": "Summary",
+              "type": "string"
+            },
+            "evidence_url": {
+              "maxLength": 2000,
+              "title": "Evidence Url",
+              "type": "string"
+            },
+            "external_id": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "External Id",
+              "type": "string"
+            },
+            "provider": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Provider",
+              "type": "string"
+            },
+            "occurred_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Occurred At"
+            },
+            "evidence_quality": {
+              "default": "reported",
+              "enum": [
+                "observed",
+                "reported"
+              ],
+              "title": "Evidence Quality",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Id"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "title": "Observed At",
+              "type": "string"
+            },
+            "last_seen_at": {
+              "format": "date-time",
+              "title": "Last Seen At",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ReviewStatus",
+              "default": "new"
+            },
+            "review_note": {
+              "default": "",
+              "title": "Review Note",
+              "type": "string"
+            },
+            "version": {
+              "default": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "score": {
+              "title": "Score",
+              "type": "integer"
+            },
+            "score_version": {
+              "default": "rules-v1",
+              "title": "Score Version",
+              "type": "string"
+            },
+            "score_reasons": {
+              "items": {
+                "$ref": "#/$defs/ScoreReason"
+              },
+              "title": "Score Reasons",
+              "type": "array"
+            },
+            "scored_at": {
+              "format": "date-time",
+              "title": "Scored At",
+              "type": "string"
+            },
+            "suppressed": {
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "content_trust": {
+              "const": "untrusted_source_data",
+              "default": "untrusted_source_data",
+              "title": "Content Trust",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account_id",
+            "signal_type",
+            "title",
+            "summary",
+            "evidence_url",
+            "external_id",
+            "provider",
+            "id",
+            "observed_at",
+            "last_seen_at",
+            "score",
+            "score_reasons",
+            "scored_at",
+            "suppressed"
+          ],
+          "title": "Signal",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/RankedAccount"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[list[RankedAccount]]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_account_brief",
+    "description": "Return a cited account evidence packet and next action for the agent; no generated outreach copy.",
+    "inputSchema": {
+      "properties": {
+        "account_id": {
+          "title": "Account Id",
+          "type": "string"
+        },
+        "limit": {
+          "default": 20,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "account_id"
+      ],
+      "title": "radar_account_briefArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Account": {
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "maxLength": 253,
+              "minLength": 3,
+              "title": "Domain",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "tags": {
+              "items": {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 30,
+              "title": "Tags",
+              "type": "array"
+            },
+            "suppressed": {
+              "default": false,
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "updated_at": {
+              "format": "date-time",
+              "title": "Updated At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "domain",
+            "name",
+            "id",
+            "created_at",
+            "updated_at"
+          ],
+          "title": "Account",
+          "type": "object"
+        },
+        "AccountBrief": {
+          "additionalProperties": false,
+          "properties": {
+            "account": {
+              "$ref": "#/$defs/Account"
+            },
+            "offering": {
+              "title": "Offering",
+              "type": "string"
+            },
+            "signals": {
+              "items": {
+                "$ref": "#/$defs/Signal"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "recommended_action": {
+              "title": "Recommended Action",
+              "type": "string"
+            },
+            "caveats": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Caveats",
+              "type": "array"
+            }
+          },
+          "required": [
+            "account",
+            "offering",
+            "signals",
+            "recommended_action",
+            "caveats"
+          ],
+          "title": "AccountBrief",
+          "type": "object"
+        },
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        },
+        "ScoreReason": {
+          "additionalProperties": false,
+          "properties": {
+            "rule": {
+              "title": "Rule",
+              "type": "string"
+            },
+            "points": {
+              "title": "Points",
+              "type": "number"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "rule",
+            "points",
+            "detail"
+          ],
+          "title": "ScoreReason",
+          "type": "object"
+        },
+        "Signal": {
+          "additionalProperties": false,
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "string"
+            },
+            "signal_type": {
+              "$ref": "#/$defs/SignalType"
+            },
+            "title": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "summary": {
+              "maxLength": 5000,
+              "minLength": 1,
+              "title": "Summary",
+              "type": "string"
+            },
+            "evidence_url": {
+              "maxLength": 2000,
+              "title": "Evidence Url",
+              "type": "string"
+            },
+            "external_id": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "External Id",
+              "type": "string"
+            },
+            "provider": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Provider",
+              "type": "string"
+            },
+            "occurred_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Occurred At"
+            },
+            "evidence_quality": {
+              "default": "reported",
+              "enum": [
+                "observed",
+                "reported"
+              ],
+              "title": "Evidence Quality",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Id"
+            },
+            "observed_at": {
+              "format": "date-time",
+              "title": "Observed At",
+              "type": "string"
+            },
+            "last_seen_at": {
+              "format": "date-time",
+              "title": "Last Seen At",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ReviewStatus",
+              "default": "new"
+            },
+            "review_note": {
+              "default": "",
+              "title": "Review Note",
+              "type": "string"
+            },
+            "version": {
+              "default": 1,
+              "title": "Version",
+              "type": "integer"
+            },
+            "score": {
+              "title": "Score",
+              "type": "integer"
+            },
+            "score_version": {
+              "default": "rules-v1",
+              "title": "Score Version",
+              "type": "string"
+            },
+            "score_reasons": {
+              "items": {
+                "$ref": "#/$defs/ScoreReason"
+              },
+              "title": "Score Reasons",
+              "type": "array"
+            },
+            "scored_at": {
+              "format": "date-time",
+              "title": "Scored At",
+              "type": "string"
+            },
+            "suppressed": {
+              "title": "Suppressed",
+              "type": "boolean"
+            },
+            "content_trust": {
+              "const": "untrusted_source_data",
+              "default": "untrusted_source_data",
+              "title": "Content Trust",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account_id",
+            "signal_type",
+            "title",
+            "summary",
+            "evidence_url",
+            "external_id",
+            "provider",
+            "id",
+            "observed_at",
+            "last_seen_at",
+            "score",
+            "score_reasons",
+            "scored_at",
+            "suppressed"
+          ],
+          "title": "Signal",
+          "type": "object"
+        },
+        "SignalType": {
+          "enum": [
+            "hiring",
+            "funding",
+            "expansion",
+            "leadership",
+            "product_launch",
+            "technology",
+            "intent",
+            "churn_risk",
+            "website_change",
+            "news",
+            "custom"
+          ],
+          "title": "SignalType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountBrief"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[AccountBrief]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "radar_export_signals",
+    "description": "Export one bounded JSONL page for agent pipelines. Follow next_cursor for all records; no file is written.",
+    "inputSchema": {
+      "$defs": {
+        "ReviewStatus": {
+          "enum": [
+            "new",
+            "qualified",
+            "dismissed",
+            "actioned"
+          ],
+          "title": "ReviewStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "account_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Account Id"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReviewStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "default": 100,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cursor"
+        }
+      },
+      "title": "radar_export_signalsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "ErrorDetail",
+          "type": "object"
+        },
+        "Export": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "const": "jsonl",
+              "default": "jsonl",
+              "title": "Format",
+              "type": "string"
+            },
+            "records": {
+              "title": "Records",
+              "type": "integer"
+            },
+            "jsonl": {
+              "title": "Jsonl",
+              "type": "string"
+            }
+          },
+          "required": [
+            "records",
+            "jsonl"
+          ],
+          "title": "Export",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Export"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Result[Export]",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

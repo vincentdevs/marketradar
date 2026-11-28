@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "marketradar": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--frozen", "--no-dev", "--directory", "${PLUGIN_ROOT}/runtime", "marketradar", "serve"],
+      "env": {"MARKETRADAR_DB": "${PLUGIN_DATA}/radar.sqlite3"}
+    }
+  }
+}
+

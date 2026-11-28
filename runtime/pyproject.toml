@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "marketradar-mcp"
+version = "0.1.0"
+description = "Evidence-backed marketing signals, monitoring and review tools for agents."
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.26,<2", "pydantic>=2.11,<3", "httpx>=0.28,<1", "croniter>=6,<7", "feedparser>=6.0.11,<7", "beautifulsoup4>=4.13,<5"]
+
+[project.urls]
+Repository = "https://github.com/vincentdevs/marketradar"
+Issues = "https://github.com/vincentdevs/marketradar/issues"
+
+[project.scripts]
+marketradar = "marketradar.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "jsonschema>=4.23,<5", "ruff>=0.11,<1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/marketradar"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+

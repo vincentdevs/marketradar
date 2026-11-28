@@ -1,0 +1,14 @@
+{
+  "fictional_examples": true,
+  "sequence": [
+    {"tool": "radar_configure", "arguments": {"profile": {"name": "Example Campaign", "offering": "Growth consulting", "include_terms": ["growth", "expansion"], "exclude_terms": ["internship"], "target_tags": ["b2b"], "minimum_score": 40}}},
+    {"tool": "radar_upsert_account", "arguments": {"account": {"name": "Example Company", "domain": "example.com", "tags": ["b2b"]}}},
+    {"tool": "radar_add_source", "arguments": {"source": {"name": "Company News", "account_id": "USE_RETURNED_ACCOUNT_ID", "kind": "rss", "url": "https://example.com/feed.xml", "signal_type": "news"}}},
+    {"tool": "radar_run_source", "arguments": {"source_id": "USE_RETURNED_SOURCE_ID"}},
+    {"tool": "radar_set_schedule", "arguments": {"source_id": "USE_RETURNED_SOURCE_ID", "schedule": {"cron": "0 8,14 * * 1-5", "timezone": "Europe/Zurich", "enabled": true}}},
+    {"tool": "radar_rank_accounts", "arguments": {"window_days": 30, "limit": 20}},
+    {"tool": "radar_account_brief", "arguments": {"account_id": "USE_RETURNED_ACCOUNT_ID"}},
+    {"tool": "radar_review_signal", "arguments": {"signal_id": "USE_RETURNED_SIGNAL_ID", "expected_version": 1, "status": "qualified", "note": "Evidence reviewed; a follow-up decision remains separate."}}
+  ]
+}
+
