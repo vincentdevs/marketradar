@@ -11,4 +11,3 @@
     {"tool": "radar_review_signal", "arguments": {"signal_id": "USE_RETURNED_SIGNAL_ID", "expected_version": 1, "status": "qualified", "note": "Evidence reviewed; a follow-up decision remains separate."}}
   ]
 }
-

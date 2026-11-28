@@ -74,4 +74,3 @@ MarketRadar performs no outreach and no external CRM writes. A qualified signal 
 authorise contacting someone. Use other connectors only within the user's actual authority,
 check the recipient against the person and company, and honour suppression before drafting or
 sending any message. Report unverified source coverage and date uncertainty plainly.
-

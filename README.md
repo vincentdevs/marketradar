@@ -220,4 +220,3 @@ The stdio MCP server can be used by other MCP clients. CI is configured to run t
 suite on macOS and Linux; the macOS worker registration was also checked locally. Windows
 worker support is outside this release. The included tests use temporary databases and do not
 contact live sites.
-
