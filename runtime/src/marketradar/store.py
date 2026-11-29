@@ -245,9 +245,27 @@ class Store:
             self.audit(db, "signal.ingested", signal.id, {"source_id": source_id})
         return signal, True
 
-    def list_signals(self, account_id=None, status=None, signal_type=None, limit=50, cursor=None):
+    def signals_by_evidence_url(self, evidence_url: str) -> list[Signal]:
+        """Read up to two exact matches to distinguish a unique URL from an ambiguous one."""
+        with self.connect() as db:
+            rows = db.execute(
+                "SELECT data FROM signals WHERE json_extract(data,'$.evidence_url') = ? LIMIT 2",
+                (evidence_url,),
+            )
+            return [Signal.model_validate_json(row[0]) for row in rows]
+
+    def list_signals(
+        self, account_id=None, status=None, signal_type=None, limit=50, cursor=None, *,
+        title_contains: str | None = None,
+    ):
         filters, params = [], []
-        scope = hashlib.sha256(json.dumps([account_id, status, signal_type]).encode()).hexdigest()[:16]
+        scope_filters = [account_id, status, signal_type]
+        folded_title = title_contains.strip().casefold() if title_contains else ""
+        if folded_title:
+            scope_filters.append(folded_title)
+            filters.append("instr(casefold(json_extract(data,'$.title')), ?) > 0")
+            params.append(folded_title)
+        scope = hashlib.sha256(json.dumps(scope_filters).encode()).hexdigest()[:16]
         for name, value in (("account_id", account_id), ("status", status)):
             if value:
                 filters.append(f"{name}=?")
@@ -270,6 +288,8 @@ class Store:
                 ) from None
         where = " WHERE " + " AND ".join(filters) if filters else ""
         with self.connect() as db:
+            if folded_title:
+                db.create_function("casefold", 1, str.casefold, deterministic=True)
             rows = list(
                 db.execute(
                     f"SELECT data FROM signals{where} ORDER BY observed_at DESC,id DESC LIMIT ?",

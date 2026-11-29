@@ -85,7 +85,7 @@ async def test_real_stdio_protocol_and_agent_flow(tmp_path):
             evidence = {
                 "account_id": account_id,
                 "signal_type": "hiring",
-                "title": "Hiring growth lead",
+                "title": "Hiring growth lead in Zürich",
                 "summary": "Company job listing",
                 "evidence_url": "https://example.com/job/1",
                 "external_id": "1",
@@ -93,9 +93,18 @@ async def test_real_stdio_protocol_and_agent_flow(tmp_path):
             }
             imported = await call("radar_import_signals", {"signals": [evidence]})
             assert imported.structuredContent["data"]["inserted"] == 1
-            listed = await call("radar_list_signals")
+            listed = await call(
+                "radar_list_signals", {"account_domain": "EXAMPLE.COM.", "title_contains": "ZÜRICH"}
+            )
             sig = listed.structuredContent["data"][0]
-            await call("radar_get_signal", {"signal_id": sig["id"]})
+            assert sig["title"] == evidence["title"]
+            by_id = await call("radar_get_signal", {"signal_id": sig["id"]})
+            by_url = await call("radar_get_signal", {"evidence_url": evidence["evidence_url"]})
+            assert by_id.structuredContent["data"]["id"] == by_url.structuredContent["data"]["id"] == sig["id"]
+            for args in ({}, {"signal_id": "missing"}):
+                missing_signal = await call("radar_get_signal", args)
+                assert missing_signal.isError
+                assert "radar_list_signals" in missing_signal.structuredContent["error"]["next_action"]
             reviewed = await call(
                 "radar_review_signal", {"signal_id": sig["id"], "status": "qualified", "expected_version": 1}
             )
@@ -105,7 +114,16 @@ async def test_real_stdio_protocol_and_agent_flow(tmp_path):
             )
             assert conflict.isError and conflict.structuredContent["error"]["code"] == "VERSION_CONFLICT"
             await call("radar_rank_accounts")
-            await call("radar_account_brief", {"account_id": account_id})
+            for selector in (
+                {"account_id": account_id},
+                {"account_name": " example "},
+                {"account_domain": "example.com"},
+            ):
+                brief = await call("radar_account_brief", selector)
+                assert brief.structuredContent["data"]["account"]["id"] == account_id
+            missing_account = await call("radar_account_brief")
+            assert missing_account.isError
+            assert "radar_list_accounts" in missing_account.structuredContent["error"]["next_action"]
             exported = await call("radar_export_signals")
             assert json.loads(exported.structuredContent["data"]["jsonl"])["id"] == sig["id"]
             missing = await call("radar_run_source", {"source_id": "missing"})
@@ -113,6 +131,28 @@ async def test_real_stdio_protocol_and_agent_flow(tmp_path):
             invalid = await client.call_tool("radar_list_signals", {"limit": 1000})
             assert invalid.isError
             assert invalid.structuredContent["error"]["code"] == "INVALID_ARGUMENTS"
+            other = await call(
+                "radar_upsert_account", {"account": {"domain": "other.example.com", "name": "EXAMPLE"}}
+            )
+            await call(
+                "radar_import_signals",
+                {"signals": [{**evidence, "account_id": other.structuredContent["data"]["id"]}]},
+            )
+            ambiguous_account = await call("radar_account_brief", {"account_name": "example"})
+            assert ambiguous_account.isError
+            assert ambiguous_account.structuredContent["error"]["code"] == "AMBIGUOUS_ACCOUNT"
+            ambiguous_signal = await call("radar_get_signal", {"evidence_url": evidence["evidence_url"]})
+            assert ambiguous_signal.isError
+            assert ambiguous_signal.structuredContent["error"]["code"] == "AMBIGUOUS_SIGNAL"
+            first = await call("radar_list_signals", {"title_contains": "growth", "limit": 1})
+            cursor = first.structuredContent["next_cursor"]
+            assert cursor
+            wrong_filter = await call("radar_list_signals", {"title_contains": "sales", "cursor": cursor})
+            assert wrong_filter.isError
+            assert wrong_filter.structuredContent["error"]["code"] == "INVALID_CURSOR"
+            second = await call("radar_list_signals", {"title_contains": "GROWTH", "cursor": cursor})
+            assert len(second.structuredContent["data"]) == 1
+            assert second.structuredContent["data"][0]["id"] != first.structuredContent["data"][0]["id"]
             resources = (await client.list_resources()).resources
             assert {str(r.uri) for r in resources} == {"marketradar://guide", "marketradar://schemas"}
             guide = await client.read_resource("marketradar://guide")

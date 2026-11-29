@@ -71,12 +71,19 @@ def main():
     sub.add_parser("status", help="Print the current service state as JSON")
     args = parser.parse_args()
     logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    radar = Radar(Store(args.db))
     if args.command == "serve":
+        from .http_auth import HttpOAuthConfig
         from .server import build_server
 
-        build_server(radar, port=args.port).run(transport=args.transport)
-    elif args.command == "status":
+        try:
+            auth = HttpOAuthConfig.from_env() if args.transport == "streamable-http" else None
+        except ValueError as exc:
+            server.error(str(exc))
+        build_server(Radar(Store(args.db)), port=args.port, http_auth=auth).run(transport=args.transport)
+        return
+
+    radar = Radar(Store(args.db))
+    if args.command == "status":
         print(radar.health().model_dump_json(indent=2))
     else:
         # One scheduler per database. MCP manual collections share SQLite's per-source run leases.

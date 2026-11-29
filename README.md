@@ -22,7 +22,7 @@ for maintainer review; direct repository installation does not require that list
 
 | Component | Behavior |
 | --- | --- |
-| MCP server | Publishes 19 typed tools, two resources and a triage prompt over stdio or localhost Streamable HTTP. |
+| MCP server | Publishes 19 typed tools, two resources and a triage prompt over local stdio or OAuth-protected Streamable HTTP. |
 | Collectors | Read RSS/Atom, Greenhouse and Lever job boards, or compare permitted webpage text with a baseline. |
 | Scoring | Combines signal type, configured relevance terms, account tags and event age, with an explanation for each contribution. |
 | Review | Records qualification, dismissal and completed follow-up, with version checks to prevent conflicting decisions. |
@@ -90,7 +90,72 @@ the database. For Linux, use the foreground worker under your service manager or
 command above. The worker helper and file lock target macOS/Linux; Windows worker operation
 has not been implemented or tested.
 
+### Connect Over HTTP With Browser Sign-In
+
+The local Hermes plugin uses stdio and its profile's file permissions. For access from a
+different machine, configure the HTTP server and add it as an OAuth connector. Each server
+process serves one SQLite workspace. Every authorised identity has access to that workspace,
+including its tools that can modify local records.
+
+1. Choose an HTTPS endpoint ending in `/mcp` and an OAuth issuer that publishes authorization
+   server metadata and supports authorization code with S256 PKCE. Issue access tokens
+   for the exact MCP endpoint as their audience. Grant the `marketradar` scope only to
+   operators who can access this workspace.
+2. Register a separate confidential client with permission to introspect access tokens
+   using `client_secret_basic`. Its RFC 7662 response must include `active`, `iss`, `aud`,
+   `sub`, `client_id`, integer `exp`, `scope` and `token_type` set to `Bearer` for an
+   access token. Keep the introspection credentials on the server.
+3. Supply the following environment variables to the MarketRadar HTTP process.
+   Store the introspection secret using your service manager or secret store.
+
+| Variable | Value |
+|---|---|
+| `MARKETRADAR_OAUTH_RESOURCE_URL` | Exact external endpoint, for example `https://radar.example.com/mcp`. |
+| `MARKETRADAR_OAUTH_ISSUER_URL` | Exact issuer identifier advertised by the authorization server. |
+| `MARKETRADAR_OAUTH_INTROSPECTION_URL` | Issuer's HTTPS token introspection endpoint. |
+| `MARKETRADAR_OAUTH_INTROSPECTION_CLIENT_ID` | The resource server's confidential client ID. |
+| `MARKETRADAR_OAUTH_INTROSPECTION_CLIENT_SECRET` | The resource server's confidential client secret. |
+| `MARKETRADAR_OAUTH_ALLOWED_SUBJECTS` | Comma-separated issuer subject IDs allowed into this workspace. |
+| `MARKETRADAR_OAUTH_REQUIRED_SCOPE` | Optional scope override. Defaults to `marketradar`. |
+
+Run the backend:
+
+```sh
+uv run --frozen --directory runtime marketradar --db /absolute/path/to/radar.sqlite3 serve --transport streamable-http
+```
+
+The backend binds to `127.0.0.1:8741`. Put an HTTPS reverse proxy in front of it. Route
+`/mcp` and `/.well-known/oauth-protected-resource/mcp` to the backend. Preserve the
+public Host header, the Authorization header and the MCP session headers. Allow the proxy
+to stream responses without buffering. A request to `/mcp` without a token must return
+HTTP 401 with a `WWW-Authenticate` challenge that points to the public metadata URL.
+
+In Hermes, configure an HTTP connector. If your issuer supports automatic client registration,
+Hermes can use it. Otherwise register a public authorization-code client with PKCE, allow
+`http://127.0.0.1:9812/callback`, and use the assigned client ID:
+
+```yaml
+mcp_servers:
+  marketradar_http:
+    url: https://radar.example.com/mcp
+    auth: oauth
+    oauth:
+      client_id: your-registered-hermes-client-id
+      redirect_port: 9812
+      scope: marketradar
+```
+
+Run `hermes mcp login marketradar_http` and sign in at the issuer. Then run
+`hermes mcp test marketradar_http` or ask Hermes for MarketRadar status. The status
+check reads configuration and counts without fetching source data. Authorizing the
+connector does not start or enable any schedules.
+
 ## Use It Through the Agent
+
+For existing evidence, call `radar_account_brief` with an exact company name or domain.
+Use `radar_list_signals` with the same company and a title fragment to find a signal, then
+pass its returned ID or exact evidence URL to `radar_get_signal`. These calls do not collect
+new signals or enable monitoring.
 
 1. Read `radar_status` for the setup overview and `radar_list_accounts` to find an existing
    company. Create a missing company with `radar_upsert_account`, supplying `account.domain`
@@ -168,9 +233,8 @@ authority and the recipient checks applicable to that action.
 The database is persistent local storage without automatic retention deletion or at-rest encryption.
 Protect the profile data directory with the host's access controls and disk encryption. Avoid
 importing unnecessary personal data; hiring signals describe company activity rather than candidate
-profiles. The HTTP transport binds only to `127.0.0.1:8741/mcp` and has no remote authentication
-layer. Use stdio for normal Hermes operation; internet deployment needs a separately designed
-authentication and hosting setup.
+profiles. HTTP requires OAuth configuration at startup and runs behind a trusted HTTPS
+proxy for remote access. See [the sign-in setup](#connect-over-http-with-browser-sign-in).
 
 ## Verify the Build
 
@@ -181,8 +245,9 @@ hermes plugins validate . --json
 ```
 
 The automated suite covers storage, deduplication, score explanations, suppression, review races,
-pagination, cron execution, source failures, webpage baselines, robots denial and real MCP clients
-over both transports. The live smoke script reads one explicit source in temporary storage.
+pagination, cron execution, source failures, webpage baselines, robots denial, record lookup and real
+MCP clients over both transports. The HTTP suite completes an OAuth login with a local test issuer.
+The live smoke script reads one explicit source in temporary storage.
 
 ```sh
 uv run --directory runtime python scripts/smoke_live.py --kind greenhouse --url https://boards-api.greenhouse.io/v1/boards/greenhouse/jobs --account-domain greenhouse.io
@@ -205,8 +270,9 @@ The runtime lives inside the plugin's `runtime/.venv` directory, with no changes
 
 Collection makes HTTPS GET requests to the public sources you configure. These can include
 `boards-api.greenhouse.io`, `api.lever.co`, feed hosts and webpage hosts; webpage checks also
-read the host's `robots.txt`. This version uses no API credentials and reads no credential files.
-There is no telemetry or usage reporting.
+read the host's `robots.txt`. The public collectors require no API credentials. When HTTP is
+enabled, the server sends each presented bearer token to the configured issuer's introspection
+endpoint, using only the resource server's credentials. There is no telemetry or usage reporting.
 
 The server stores local evidence, HTTP response cache, page baselines and operational history in
 the selected database. Hermes assigns a separate data directory to each profile. The optional

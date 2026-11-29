@@ -53,6 +53,54 @@ class Radar:
     def upsert_account(self, account: AccountInput) -> Account:
         return self.store.upsert_account(account)
 
+    def resolve_account(
+        self,
+        account_id: str | None = None,
+        account_domain: str | None = None,
+        account_name: str | None = None,
+    ) -> Account:
+        if sum(value is not None for value in (account_id, account_domain, account_name)) != 1:
+            raise RadarError(
+                "INVALID_ARGUMENTS",
+                "Supply exactly one of account_id, account_domain or account_name",
+                "Use the company's domain or exact name, or call radar_list_accounts and use data[].id.",
+            )
+        if account_id is not None:
+            try:
+                return self.store.get("accounts", account_id, Account)
+            except RadarError as exc:
+                if exc.code != "NOT_FOUND":
+                    raise
+        else:
+            accounts = self.store.accounts()
+            if account_domain is not None:
+                try:
+                    domain = AccountInput.valid_domain(account_domain)
+                except ValueError as exc:
+                    raise RadarError(
+                        "INVALID_ARGUMENTS",
+                        "account_domain must be a hostname",
+                        "Use a hostname such as example.com or call radar_list_accounts.",
+                    ) from exc
+                matches = [account for account in accounts if account.domain == domain]
+            else:
+                assert account_name is not None
+                name = account_name.strip().casefold()
+                matches = [account for account in accounts if account.name.strip().casefold() == name]
+            if len(matches) > 1:
+                raise RadarError(
+                    "AMBIGUOUS_ACCOUNT",
+                    "Multiple company accounts have that name",
+                    "Call radar_list_accounts and use the intended account's domain or ID.",
+                )
+            if matches:
+                return matches[0]
+        raise RadarError(
+            "NOT_FOUND",
+            "No company account matches the selected ID, domain or name",
+            "Call radar_list_accounts and use the intended account's domain or ID.",
+        )
+
     def add_source(self, value: SourceInput) -> Source:
         try:
             self.store.get("accounts", value.account_id, Account)
@@ -103,11 +151,45 @@ class Radar:
         signal, inserted = self.store.insert_signal(value)
         return self.scored(signal), inserted
 
-    def signals(self, account_id=None, status=None, signal_type=None, min_score=0, limit=50, cursor=None):
+    def signals(
+        self,
+        account_id=None,
+        status=None,
+        signal_type=None,
+        min_score=0,
+        limit=50,
+        cursor=None,
+        *,
+        title_contains: str | None = None,
+    ):
         # Pagination covers matching records. Advance even when a page is entirely below the score cutoff.
-        values, next_cursor = self.store.list_signals(account_id, status, signal_type, limit, cursor)
+        values, next_cursor = self.store.list_signals(
+            account_id, status, signal_type, limit, cursor, title_contains=title_contains
+        )
         values = [self.scored(v) for v in values]
         return [v for v in values if v.score >= min_score], next_cursor
+
+    def signal_detail(self, signal_id: str | None = None, evidence_url: str | None = None) -> Signal:
+        recovery = (
+            "Call radar_list_signals (optionally with account_name, account_domain or title_contains) "
+            "and use the matching data[].id."
+        )
+        if (signal_id is None) == (evidence_url is None):
+            raise RadarError("INVALID_ARGUMENTS", "Supply either signal_id or evidence_url", recovery)
+        if signal_id is not None:
+            try:
+                return self.scored(self.store.get("signals", signal_id, Signal))
+            except RadarError as exc:
+                if exc.code != "NOT_FOUND":
+                    raise
+        else:
+            assert evidence_url is not None
+            matches = self.store.signals_by_evidence_url(evidence_url)
+            if len(matches) > 1:
+                raise RadarError("AMBIGUOUS_SIGNAL", "Multiple signals use that evidence URL", recovery)
+            if matches:
+                return self.scored(matches[0])
+        raise RadarError("NOT_FOUND", "No signal matches that ID or evidence URL", recovery)
 
     async def run_source(self, source_id: str, due_only=False):
         run = self.store.claim_run(source_id, due_only)

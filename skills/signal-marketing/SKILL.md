@@ -42,10 +42,11 @@ Call `radar_add_source` with an account ID, kind, URL and signal type. Supported
 Use `signal_type=hiring` for job-board monitoring. Hiring is evidence of recruitment activity;
 it does not prove budget, buying intent, a candidate relationship or an open vendor selection.
 
-Run one source with `radar_run_source`, then inspect `run.status` and `error_code`. Repeated
-provider/external IDs are deduplicated. Set a five-field cron with `radar_set_schedule`, such as
-`0 8,14 * * 1-5` in `Europe/Zurich`. Schedules require the separate worker. Check its heartbeat
-before claiming that monitoring is active. A closed Hermes chat does not itself run a worker.
+When the user asks to start monitoring, run one source with `radar_run_source`, then inspect
+`run.status` and `error_code`. Repeated provider/external IDs are deduplicated. If the user requests
+recurring monitoring, set a five-field cron with `radar_set_schedule`, such as `0 8,14 * * 1-5` in
+`Europe/Zurich`. Schedules require the separate worker. Check its heartbeat before confirming
+that monitoring is active. For read-only requests, use the signals already stored.
 
 ## Import and Review Evidence
 
@@ -53,12 +54,19 @@ Other authorised connectors can collect analytics, billing, CRM or scraped event
 structured records to `radar_import_signals`. Every imported record needs a real evidence URL,
 provider and stable external ID. Omit an unknown event date rather than guessing one.
 
-Use `radar_rank_accounts` and `radar_account_brief` to prioritise accounts. Read `score_reasons`,
+Use `radar_rank_accounts` and `radar_account_brief` to prioritise accounts. A brief accepts the
+company's exact `account_name`, `account_domain` or a known `account_id`. Use
+`radar_list_accounts` to resolve an unclear company or distinguish accounts with the same name.
+Read `score_reasons`,
 `evidence_quality`, `occurred_at`, `observed_at` and suppression before making a recommendation.
 Rankings use the strongest current signal plus a capped bonus for other qualifying events.
 Scores recalculate with the current profile and time; their components are not probabilities.
 
-Use `radar_get_signal` before `radar_review_signal` and pass its `version` as `expected_version`.
+Find a signal with `radar_list_signals`. Filter by company name or domain, and by
+`title_contains` if you know part of the title. For a particular record, pass the matching
+`data[].id` or its exact evidence URL to `radar_get_signal`. Ask for clarification only if
+the description still matches multiple records. Use `radar_get_signal` before
+`radar_review_signal` and pass its `version` as `expected_version`.
 Allowed transitions are new to qualified/dismissed, qualified to actioned/new/dismissed, and
 dismissed/actioned to new. A version conflict means reread and reconsider, not overwrite.
 Mark actioned only after the actual follow-up is complete elsewhere.

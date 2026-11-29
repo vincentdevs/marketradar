@@ -3393,7 +3393,7 @@
   },
   {
     "name": "radar_list_signals",
-    "description": "Read newest observations with current explained scores. Follow next_cursor even on an empty page.\n        Scores apply current profile rules and age decay; ranking order here remains observation time.\n        ",
+    "description": "Find signals and IDs by company or title text. Use at most one company selector: account_name,\n        account_domain or account_id. No company selector lists across all companies.\n        Pass a matched signal's data[].id to radar_get_signal. Follow next_cursor even on an empty page.\n        Scores apply current profile rules and age decay; ranking order here remains observation time.\n        ",
     "inputSchema": {
       "$defs": {
         "ReviewStatus": {
@@ -3435,6 +3435,7 @@
             }
           ],
           "default": null,
+          "description": "ID from radar_list_accounts or another account result.",
           "title": "Account Id"
         },
         "status": {
@@ -3485,6 +3486,48 @@
           ],
           "default": null,
           "title": "Cursor"
+        },
+        "account_domain": {
+          "anyOf": [
+            {
+              "maxLength": 253,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exact company hostname.",
+          "title": "Account Domain"
+        },
+        "account_name": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exact company name, ignoring case.",
+          "title": "Account Name"
+        },
+        "title_contains": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Case-insensitive literal substring of a signal title.",
+          "title": "Title Contains"
         }
       },
       "title": "radar_list_signalsArguments",
@@ -3796,17 +3839,37 @@
   },
   {
     "name": "radar_get_signal",
-    "description": "Read evidence, current score, review status and version before making a review decision.",
+    "description": "Read a signal's evidence, score, review status and version by ID or exact evidence URL.\n        If the user refers to a company or title, first call radar_list_signals and reuse the matching ID.\n        ",
     "inputSchema": {
       "properties": {
         "signal_id": {
-          "title": "Signal Id",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID from radar_list_signals data[].id.",
+          "title": "Signal Id"
+        },
+        "evidence_url": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exact evidence URL.",
+          "title": "Evidence Url"
         }
       },
-      "required": [
-        "signal_id"
-      ],
       "title": "radar_get_signalArguments",
       "type": "object"
     },
@@ -4887,12 +4950,21 @@
   },
   {
     "name": "radar_account_brief",
-    "description": "Return a cited account evidence packet and next action for the agent; no generated outreach copy.",
+    "description": "Get a company's evidence brief by exact name, domain or ID. Use exactly one.\n        If the account is unclear, call radar_list_accounts to resolve it before requesting the brief.\n        ",
     "inputSchema": {
       "properties": {
         "account_id": {
-          "title": "Account Id",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ID from radar_list_accounts or another account result.",
+          "title": "Account Id"
         },
         "limit": {
           "default": 20,
@@ -4900,11 +4972,36 @@
           "minimum": 1,
           "title": "Limit",
           "type": "integer"
+        },
+        "account_domain": {
+          "anyOf": [
+            {
+              "maxLength": 253,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exact company hostname.",
+          "title": "Account Domain"
+        },
+        "account_name": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exact company name, ignoring case.",
+          "title": "Account Name"
         }
       },
-      "required": [
-        "account_id"
-      ],
       "title": "radar_account_briefArguments",
       "type": "object"
     },
