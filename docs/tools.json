@@ -1,7 +1,7 @@
 [
   {
     "name": "radar_status",
-    "description": "Check storage, counts, scheduler heartbeat and actual delivery capabilities before operating.",
+    "description": "Get the MarketRadar setup overview: accounts, sources, signals, storage and worker health.\n\n        To set up the first company account, call radar_upsert_account.\n        ",
     "inputSchema": {
       "properties": {},
       "title": "radar_statusArguments",
@@ -667,7 +667,7 @@
   },
   {
     "name": "radar_upsert_account",
-    "description": "Create or update an account by domain; use suppressed=true to block qualification and ranking.",
+    "description": "Create a company account for monitoring and return its ID for adding sources.\n\n        Use this for first account setup. Supply account.domain (a hostname) and account.name.\n        The returned data.id is the account_id for radar_add_source. This updates an existing\n        company account by domain. Set suppressed=true to block qualification and ranking.\n        ",
     "inputSchema": {
       "$defs": {
         "AccountInput": {
@@ -874,7 +874,7 @@
   },
   {
     "name": "radar_list_accounts",
-    "description": "List accounts in stable ID order. Increase offset by limit to read the next page.",
+    "description": "List monitored companies and their account IDs. Create the first with radar_upsert_account.\n\n        Increase offset by limit to read the next page.\n        ",
     "inputSchema": {
       "properties": {
         "limit": {
@@ -1052,7 +1052,7 @@
   },
   {
     "name": "radar_add_source",
-    "description": "Add RSS/Atom, Greenhouse, Lever or permitted webpage monitoring for one account. No fetch occurs.\n        Job boards normally use signal_type=hiring. Broad news feeds must not be assigned to one account\n        unless their items concern it. Webpages require recent terms review and runtime robots permission.\n        ",
+    "description": "Add RSS/Atom, Greenhouse, Lever or permitted webpage monitoring for one account.\n\n        If the company account is missing, call radar_upsert_account first and pass its returned\n        data.id as source.account_id. For an existing account, get its ID from radar_list_accounts.\n        Job boards normally use signal_type=hiring. Broad news feeds must not be assigned to one account\n        unless their items concern it. Webpages require recent terms review and runtime robots permission.\n        ",
     "inputSchema": {
       "$defs": {
         "SignalType": {

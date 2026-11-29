@@ -32,6 +32,20 @@ async def test_real_stdio_protocol_and_agent_flow(tmp_path):
 
             status = await call("radar_status")
             assert status.structuredContent["data"]["database_ready"]
+            assert status.structuredContent["data"]["accounts"] == 0
+            empty = await call("radar_list_accounts")
+            assert empty.structuredContent["data"] == []
+            assert "radar_upsert_account" in empty.structuredContent["warnings"][0]
+            source_input = {
+                "name": "News",
+                "kind": "rss",
+                "account_id": "missing",
+                "url": "https://example.com/feed",
+            }
+            no_account = await call("radar_add_source", {"source": source_input})
+            assert no_account.isError
+            assert no_account.structuredContent["error"]["code"] == "NOT_FOUND"
+            assert "radar_upsert_account" in no_account.structuredContent["error"]["next_action"]
             await call("radar_get_profile")
             await call(
                 "radar_configure", {"profile": {"offering": "Growth consulting", "include_terms": ["growth"]}}
@@ -40,18 +54,14 @@ async def test_real_stdio_protocol_and_agent_flow(tmp_path):
                 "radar_upsert_account", {"account": {"domain": "example.com", "name": "Example"}}
             )
             account_id = result.structuredContent["data"]["id"]
-            await call("radar_list_accounts")
+            accounts = await call("radar_list_accounts")
+            assert accounts.structuredContent["data"][0]["id"] == account_id
+            assert not accounts.structuredContent["warnings"]
             source = await call(
                 "radar_add_source",
-                {
-                    "source": {
-                        "name": "News",
-                        "kind": "rss",
-                        "account_id": account_id,
-                        "url": "https://example.com/feed",
-                    }
-                },
+                {"source": {**source_input, "account_id": account_id}},
             )
+            assert not source.isError
             source_id = source.structuredContent["data"]["id"]
             updated_source = source.structuredContent["data"]
             await call(

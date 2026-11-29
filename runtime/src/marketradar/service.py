@@ -54,7 +54,17 @@ class Radar:
         return self.store.upsert_account(account)
 
     def add_source(self, value: SourceInput) -> Source:
-        self.store.get("accounts", value.account_id, Account)
+        try:
+            self.store.get("accounts", value.account_id, Account)
+        except RadarError as exc:
+            if exc.code != "NOT_FOUND":
+                raise
+            raise RadarError(
+                "NOT_FOUND",
+                "No company account exists with this account_id",
+                "Call radar_list_accounts for an existing ID or radar_upsert_account to create the company. "
+                "Set source.account_id to the returned account id and retry radar_add_source.",
+            ) from exc
         source = Source(**value.model_dump(), id=new_id("src"), created_at=utcnow())
         validate_source(source)
         if any(

@@ -92,14 +92,17 @@ has not been implemented or tested.
 
 ## Use It Through the Agent
 
-1. Read `radar_status` and configure the offering, relevance terms, exclusions and target tags
-   with `radar_configure`. Each profile starts without campaign targeting, accounts or scheduled sources.
-2. Register an account with `radar_upsert_account`, then add its company-specific feed, public
-   job board or permitted page with `radar_add_source`. Use `signal_type=hiring` for job boards.
+1. Read `radar_status` for the setup overview and `radar_list_accounts` to find an existing
+   company. Create a missing company with `radar_upsert_account`, supplying `account.domain`
+   and `account.name`. This creates a local record in the selected Hermes profile.
+2. Pass the returned account `data.id` as `source.account_id` to `radar_add_source`. Add a
+   company-specific feed, public job board or permitted page. Use `signal_type=hiring` for job boards.
 3. Run the source and inspect the returned run status. Set a cron with `radar_set_schedule`
    only after confirming that the source returns the intended records.
-4. Read `radar_rank_accounts` and `radar_account_brief`, check the cited evidence, then record
-   a review with `radar_review_signal`. Pass the latest signal version as `expected_version`.
+4. Read `radar_list_signals` or `radar_account_brief` and check the cited evidence. If you want
+   to rank accounts for a campaign, first set the offering and relevance rules with `radar_configure`,
+   then use `radar_rank_accounts`. Record reviews with `radar_review_signal` using the latest
+   signal version as `expected_version`.
 
 See [the example tool inputs](examples/tool-inputs.json) and [the complete published schemas](docs/tools.json).
 The examples use fictional `example.com` data and must not be treated as live accounts.

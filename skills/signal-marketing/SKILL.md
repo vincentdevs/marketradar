@@ -11,13 +11,20 @@ MarketRadar provides executable MCP tools, persistent local storage and a separa
 
 ## Establish the Target
 
-Read `radar_status` and `radar_get_profile`. If the offering or target market is missing, ask what
-the user sells and which companies they want to reach. Configure relevance terms, exclusions,
-target tags and weights through `radar_configure`; preserve existing values unless changing them
-is part of the user's request. The threshold is a prioritisation rule, not a conversion prediction.
+Use `radar_status` for the setup overview. If tools are deferred, search for
+`marketradar create company account` or the exact name `radar_upsert_account`.
 
-Create accounts with `radar_upsert_account`. Domains are hostnames, such as `example.com`.
-Suppression blocks qualification and excludes the account from rankings.
+For a first monitor:
+
+1. Check `radar_list_accounts` for the company. If it is absent, create its local account with
+   `radar_upsert_account`, for example `{"account":{"domain":"example.com","name":"Example"}}`.
+2. Use the returned `data.id` as `source.account_id` in `radar_add_source`. Do not guess an ID.
+3. Use the source's returned `data.id` as `source_id` in `radar_run_source`, then inspect the run.
+
+Public provider and competitor monitoring can start without an offering. For buying-signal
+ranking, read `radar_get_profile` and establish what the user sells and who they want to reach if
+that information is missing. Preserve existing targeting unless the user asks to change it.
+Suppression blocks qualification and ranking. Scores express configured priorities.
 
 ## Monitor Sources
 
