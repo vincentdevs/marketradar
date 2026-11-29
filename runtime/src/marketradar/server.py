@@ -124,10 +124,7 @@ def build_server(radar: Radar, port=8741) -> FastMCP:
 
     @tool(read_only=True)
     async def radar_status() -> Result[Health]:
-        """Get the MarketRadar setup overview: accounts, sources, signals, storage and worker health.
-
-        To set up the first company account, call radar_upsert_account.
-        """
+        """Get the MarketRadar setup overview: accounts, sources, signals, storage and worker health."""
         return Result(data=radar.health())
 
     @tool(read_only=True)

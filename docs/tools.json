@@ -1,7 +1,7 @@
 [
   {
     "name": "radar_status",
-    "description": "Get the MarketRadar setup overview: accounts, sources, signals, storage and worker health.\n\n        To set up the first company account, call radar_upsert_account.\n        ",
+    "description": "Get the MarketRadar setup overview: accounts, sources, signals, storage and worker health.",
     "inputSchema": {
       "properties": {},
       "title": "radar_statusArguments",
